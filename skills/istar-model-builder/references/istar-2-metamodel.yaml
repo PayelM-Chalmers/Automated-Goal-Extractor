@@ -1,0 +1,139 @@
+# A descriptive metamodel, not a populated iStar model or a JSON Schema.
+metamodel:
+  name: iStar 2.0
+  source:
+    title: iStar 2.0 Language Guide
+    authors: [Fabiano Dalpiaz, Xavier Franch, Jennifer Horkoff]
+    version: 3
+    date: '2016-06-17'
+    diagram: Figure 14
+    sections: [2, 3, 4, 5, 6, 8]
+  conventions:
+    cardinality: 'min..max; * means unbounded'
+    relationship_direction: 'from source to target unless noted otherwise'
+    internal_element: 'An intentional element wanted by an actor.'
+    dependum: 'A distinct intentional element belonging to one dependency, outside actor boundaries.'
+
+  types:
+    Actor:
+      abstract: false
+      description: 'An active, autonomous entity that pursues goals and collaborates with others.'
+      subtypes: [Agent, Role]
+    Agent:
+      extends: Actor
+      description: 'An actor with a concrete physical manifestation.'
+    Role:
+      extends: Actor
+      description: 'An abstract characterization of behavior in a specialized context.'
+    IntentionalElement:
+      abstract: true
+      subtypes: [GoalTaskElement, Quality, Resource]
+    GoalTaskElement:
+      abstract: true
+      extends: IntentionalElement
+      subtypes: [Goal, Task]
+    Goal:
+      extends: GoalTaskElement
+      description: 'A desired state of affairs with clear-cut criteria of achievement.'
+    Task:
+      extends: GoalTaskElement
+      description: 'An action that an actor wants executed, usually to achieve a goal.'
+    Quality:
+      extends: IntentionalElement
+      description: 'An attribute for which an actor desires a level of achievement, precise or vague.'
+    Resource:
+      extends: IntentionalElement
+      description: 'A physical or informational entity required to perform a task.'
+    Dependency:
+      abstract: false
+    Refinement:
+      abstract: true
+      subtypes: [ANDRefinement, ORRefinement]
+    ANDRefinement:
+      extends: Refinement
+      semantics: 'All children fulfill the parent.'
+    ORRefinement:
+      extends: Refinement
+      semantics: 'At least one child fulfills the parent; OR is inclusive.'
+    ContributionType:
+      values:
+        make: 'Sufficient positive evidence for satisfaction.'
+        help: 'Weak positive evidence for satisfaction.'
+        hurt: 'Weak evidence against satisfaction.'
+        break: 'Sufficient evidence against satisfaction.'
+
+  relationships:
+    wants:
+      source: Actor
+      target: IntentionalElement
+      targets_per_source: '0..*'
+      sources_per_target: '1 for an internal element'
+      notes: 'An intentional element is either wanted by an actor or is a dependum.'
+    is_a:
+      source: Actor
+      target: Actor
+      targets_per_source: '0..*'
+      sources_per_target: '0..*'
+      meaning: 'Specialized actor or role to its general actor or role.'
+    participates_in:
+      source: Actor
+      target: Actor
+      targets_per_source: '0..*'
+      sources_per_target: '0..*'
+      meaning: 'Association other than generalization, including plays or part-of.'
+    dependency:
+      type: Dependency
+      fields:
+        depender: {type: Actor, cardinality: '1'}
+        dependee: {type: Actor, cardinality: '1'}
+        dependum: {type: IntentionalElement, cardinality: '1', unique_to_dependency: true}
+        depender_element: {type: IntentionalElement, cardinality: '0..1'}
+        dependee_element: {type: IntentionalElement, cardinality: '0..1'}
+      direction: 'depender -> dependum -> dependee'
+      dependum_semantics:
+        Goal: 'Dependee achieves the goal and chooses how.'
+        Quality: 'Dependee sufficiently satisfies the quality and chooses how.'
+        Task: 'Dependee executes the prescribed task.'
+        Resource: 'Dependee makes the resource available.'
+    refinement:
+      type: Refinement
+      parent: {type: GoalTaskElement, cardinality: '1'}
+      children:
+        type: GoalTaskElement
+        cardinality_by_subtype:
+          ANDRefinement: '2..*'
+          ORRefinement: '1..*'
+      max_groups_per_parent: 1
+      direction: 'child -> parent'
+    needed_by:
+      source: Resource
+      target: Task
+      targets_per_source: '0..*'
+      sources_per_target: '0..*'
+    contributes_to:
+      source: IntentionalElement
+      target: Quality
+      targets_per_source: '0..*'
+      sources_per_target: '0..*'
+      contribution_type: ContributionType
+    qualifies:
+      source: Quality
+      target: [Goal, Task, Resource]
+      targets_per_source: '0..*'
+      sources_per_target: '0..*'
+      notes: 'The quality specifies a desired attribute of its subject.'
+
+  integrity_constraints:
+    - 'is_a connects two roles or two generic actors; agents cannot be specialized through is_a.'
+    - 'is_a and participates_in must each be acyclic.'
+    - 'A pair of actors may have at most one actor association link.'
+    - 'Each dependency has distinct depender and dependee actors.'
+    - 'The depender_element, if present, is wanted by the depender.'
+    - 'The dependee_element, if present, is wanted by the dependee.'
+    - 'Each dependency has a distinct dependum; a dependum is not shared among dependencies.'
+    - 'A depender_element cannot be refined or contributed to.'
+    - 'An element can be a parent in at most one refinement group, which is either AND or OR.'
+    - 'Refinement relationships must be acyclic.'
+    - 'Refinement, needed_by, contributes_to and qualifies connect intentional elements wanted by the same actor.'
+    - 'An intentional element and a quality cannot be connected by both contributes_to and qualifies.'
+    - 'A quality cannot contribute to itself.'
