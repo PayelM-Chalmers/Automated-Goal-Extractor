@@ -1,0 +1,55 @@
+Iterations 1-3 use zero shot prompt examples
+Iteration 1:
+
+Two-agent system (Goal Detector and Model Builder) use GPT 6.1 Terra (Medium Temperature)
+Skill file has no explicit mention of adding qualities
+
+Output Observed (Tested on 1 example : A5)
+Goal Detector:
+1. Did not detect any qualities
+2. One goal per actor
+3. Identified tasks, resources, intentional relationships, dependencies
+
+Model Builder:
+1. Draw.io representations
+2. Some links are missing
+3. Actor boundary is not round
+4. Inferred actors represented as dotted brown lines, Explicit actors filled blue lines
+
+
+Iteration 2:
+Two-agent system (Goal Detector and Model Builder) use GPT 6.1 Terra (Medium Temperature)
+Skill file has  explicit mention of adding qualities
+
+Output Observed (Tested on 3 examples : A5, A4, A7)
+Goal Detector:
+1. Detected qualities- poor
+2. One goal per actor
+3. Identified tasks, resources, intentional relationships, dependencies
+
+Model Builder:
+1. Draw.io representations
+2. Some links are missing
+3. Actor boundary is not round
+4. Inferred actors represented as dotted brown lines, Explicit actors filled blue lines
+5. Detailed actor-agent representations as separate diagrams
+
+
+Iteration 3:(WIP)
+Two-agent system (Goal Detector and Model Builder). Goal Detector uses use GPT 6.2 Astra (Medium Temperature) and 
+Model Builder use (GTP 6.1 Terra (Medium Temperature)
+
+Output Observed (Tested on 1 example : A5)
+Goal Detector:
+1. Detected qualities- medium
+2. One goal per actor
+3. Identified tasks, resources, intentional relationships, dependencies
+
+Model Builder:
+1. Draw.io representations
+2. Some links are missing
+3. Actor boundary is not round
+4. Inferred actors represented as dotted brown lines, Explicit actors filled blue lines
+5. Detailed actor-agent representations as separate diagrams
+6. dependency representations are hard to understand in model diagrams, though detected
+
