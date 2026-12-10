@@ -53,3 +53,11 @@ Model Builder:
 5. Detailed actor-agent representations as separate diagrams
 6. dependency representations are hard to understand in model diagrams, though detected
 
+Iteration 4:(WIP)
+Two-agent system (Goal Detector and Model Builder). Goal Detector uses use GPT 6.2 Astra (Medium Temperature) and 
+Model Builder use (GTP 6.1 Terra (Medium Temperature). Skill file of goal detector updated to include explicit definitions of actor and goals. Output workbook format specified explicitly.
+
+Output Observed (Tested on 1 example : A5)
+1. More actors identified - but istar element actor type is not correct
+2. Report well structured and easy to follow
+3. Traceability is good
